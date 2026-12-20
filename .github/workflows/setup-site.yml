@@ -76,6 +76,10 @@ jobs:
           get() {
             name="$1"; id="$2"
             echo "== $name"
+            if [ -f "videos/$name.mp4" ]; then
+              echo "   موجود بالفعل في الريبو، تخطي (امسحه من فولدر videos لو عايز تعيد تحميله)"
+              ok=$((ok+1)); return 0
+            fi
             rm -f "/tmp/raw/$name.mp4"
             "$GDOWN" "https://drive.google.com/uc?id=$id" -O "/tmp/raw/$name.mp4" || true
             if ! valid "/tmp/raw/$name.mp4"; then
