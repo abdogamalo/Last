@@ -64,24 +64,36 @@ jobs:
           /tmp/venv/bin/pip install -q gdown
           GDOWN=/tmp/venv/bin/gdown
           mkdir -p /tmp/raw videos/posters
+          ok=0; fail=0
+          valid() { ffprobe -v error -show_entries format=duration -of csv=p=0 "$1" >/dev/null 2>&1; }
           get() {
             name="$1"; id="$2"
             echo "== $name"
-            "$GDOWN" "https://drive.google.com/uc?id=$id" -O "/tmp/raw/$name.mp4" || { echo "!! تعذر تحميل $name (تأكد إن الفيديو على درايف: أي شخص معه الرابط)"; return 0; }
+            rm -f "/tmp/raw/$name.mp4"
+            "$GDOWN" "https://drive.google.com/uc?id=$id" -O "/tmp/raw/$name.mp4" || true
+            if ! valid "/tmp/raw/$name.mp4"; then
+              echo "   الطريقة الأولى فشلت، بجرب طريقة تانية"
+              curl -fsSL "https://drive.usercontent.google.com/download?id=$id&export=download&confirm=t" -o "/tmp/raw/$name.mp4" || true
+            fi
+            if ! valid "/tmp/raw/$name.mp4"; then
+              echo "!! تعذر تحميل $name. اتأكد إن الفيديو على درايف مشاركته: أي شخص معه الرابط (Anyone with the link)"
+              rm -f "/tmp/raw/$name.mp4"; fail=$((fail+1)); return 0
+            fi
             for crf in 27 31 35; do
               ffmpeg -y -loglevel error -i "/tmp/raw/$name.mp4" \
                 -vf "scale=w='if(gt(iw,ih),min(1280,iw),min(720,iw))':h=-2" \
                 -c:v libx264 -crf $crf -preset medium -c:a aac -b:a 96k -movflags +faststart "videos/$name.mp4" \
-                || { echo "!! فشل ضغط $name"; rm -f "videos/$name.mp4"; return 0; }
+                || { echo "!! فشل ضغط $name"; rm -f "videos/$name.mp4"; fail=$((fail+1)); return 0; }
               size=$(stat -c%s "videos/$name.mp4")
               echo "   crf $crf -> $((size/1024/1024)) MB"
               [ "$size" -lt 90000000 ] && break
             done
             if [ "$(stat -c%s "videos/$name.mp4")" -ge 99000000 ]; then
-              echo "!! $name أكبر من حد GitHub (100MB) فاتشال"; rm -f "videos/$name.mp4"; return 0
+              echo "!! $name أكبر من حد GitHub (100MB) فاتشال"; rm -f "videos/$name.mp4"; fail=$((fail+1)); return 0
             fi
             ffmpeg -y -loglevel error -ss 2 -i "videos/$name.mp4" -frames:v 1 -vf "scale=960:-2" -q:v 3 "videos/posters/$name.jpg" || true
             rm -f "/tmp/raw/$name.mp4"
+            ok=$((ok+1))
           }
           get cath               16yxcZkf16xL9owlOZsozz1OiA40-lbnk
           get ivus               1ceqGV4RbB_31_nXlY8zmdzrjpLWoroIm
@@ -92,7 +104,12 @@ jobs:
           get heart-diet         1v9BvFyUcvTWeOr-4k2Jmu3AsjjeiH1-a
           get tavi               1z5T6v9LJxIAtmgVc2Y1uxE6RzPa_KAOn
           get crt                1fwftU4Z4TzgVHOutXmceButlvLp8pGhA
-          du -sh videos
+          echo "=============================="
+          echo "الفيديوهات اللي اتحمّلت: $ok | اللي فشلت: $fail"
+          if [ "$fail" -gt 0 ]; then
+            echo "::warning::$fail فيديو من 9 ما اتحمّلوش. افتح الخطوة وشوف السطور اللي بتبدأ بعلامة !!"
+          fi
+          du -sh videos || true
 
       - name: Commit result
         run: |
