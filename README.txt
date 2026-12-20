@@ -11,7 +11,7 @@ public_html/
   sitemap.xml
   assets/   (style.css = كل التصميم, app.js = كل الحركة والمحتوى والترجمة)
   fonts/    (خطوط Cairo و Plus Jakarta Sans محلية - مفيش اتصال بجوجل)
-  images/   (16 صورة منها og-image.jpg لمعاينة الواتساب)
+  images/   (19 صورة منها og-image.jpg لمعاينة الواتساب)
   videos/   (ملفات الفيديو mp4 - راجع videos/README.txt)
   svg/      (نسخ احتياطية، مش مطلوبة للموقع)
 
