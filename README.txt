@@ -6,7 +6,7 @@
 
 public_html/
   index.html
-  favicon.svg
+  favicon.svg  (+ favicon.ico, favicon-32.png, apple-touch-icon.png, icon-192.png, icon-512.png)
   robots.txt
   sitemap.xml
   assets/   (style.css = كل التصميم, app.js = كل الحركة والمحتوى والترجمة)
