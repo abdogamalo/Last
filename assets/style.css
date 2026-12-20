@@ -677,3 +677,6 @@ header.s .logo{font-size:14px}header.s .lh{width:24px;height:24px}
 header.s .qs a{font-size:13px;padding:3px 15px}
 .qs{transition:padding .32s cubic-bezier(.4,0,.2,1)}.qs a{transition:padding .32s cubic-bezier(.4,0,.2,1),background .25s,color .25s}
 }
+
+/* video player: opens instantly at the video's own size */
+.vb,.vb.open{transition:none!important}.vbd .fr{background:#000}
